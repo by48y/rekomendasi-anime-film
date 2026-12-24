@@ -41,13 +41,15 @@ export function SpotlightHero({
           transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
           className="pointer-events-none absolute inset-0"
         >
-          <img
-            src={backdropSrc}
-            alt=""
-            aria-hidden="true"
-            className="h-full w-full object-cover object-center opacity-40 blur-[26px] scale-110"
-            loading="eager"
-          />
+          {backdropSrc ? (
+            <img
+              src={backdropSrc}
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover object-center opacity-40 blur-[26px] scale-110"
+              loading="eager"
+            />
+          ) : null}
           <div
             className="absolute inset-0"
             style={{
@@ -76,25 +78,41 @@ export function SpotlightHero({
             transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
             className="min-w-0 max-w-[62ch]"
           >
-            <div className="mb-3 flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#d4e2f5]">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/10 px-2.5 py-1 text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#f2b84b]" />
-                {moodLabel ? `Pilihan ${moodLabel}` : 'Pilihan utama malam ini'}
-              </span>
-              <span className="rounded-full bg-white/[0.08] px-2.5 py-1 text-[#c9daee]">
-                {item.format}
-              </span>
-              <span className="tabular-nums inline-flex items-center gap-1 rounded-full bg-[#f2b84b]/18 px-2.5 py-1 font-semibold text-[#ffd37d]">
-                <Star className="h-3.5 w-3.5 fill-[#f2b84b] text-[#f2b84b]" />
-                {item.rating.toFixed(1)}
-              </span>
-              <span className="tabular-nums text-[#a8bdd6]">{item.year}</span>
-              <span className="text-[#a8bdd6]">{formatDurationClean(item)}</span>
-            </div>
+            <div className="mb-3 flex items-start gap-3.5 md:block md:mb-0">
+              <button
+                type="button"
+                onClick={() => onOpenDetail(item)}
+                aria-label={`Buka detail ${item.title}`}
+                className="aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-[#111c30] shadow-lg md:hidden"
+              >
+                <img
+                  src={item.poster}
+                  alt={`Poster ${item.title}`}
+                  className="h-full w-full object-cover"
+                />
+              </button>
+              <div className="min-w-0 flex-1">
+                <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium text-[#d4e2f5] sm:mb-3 sm:gap-2 sm:text-[12px]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/10 px-2.5 py-0.5 text-white sm:py-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#f2b84b]" />
+                    {moodLabel ? `Pilihan ${moodLabel}` : 'Pilihan utama'}
+                  </span>
+                  <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[#c9daee] sm:px-2.5 sm:py-1">
+                    {item.format}
+                  </span>
+                  <span className="tabular-nums inline-flex items-center gap-1 rounded-full bg-[#f2b84b]/18 px-2 py-0.5 font-semibold text-[#ffd37d] sm:px-2.5 sm:py-1">
+                    <Star className="h-3 w-3 fill-[#f2b84b] text-[#f2b84b] sm:h-3.5 sm:w-3.5" />
+                    {item.rating.toFixed(1)}
+                  </span>
+                  <span className="tabular-nums text-[#a8bdd6]">{item.year}</span>
+                  <span className="text-[#a8bdd6]">{formatDurationClean(item)}</span>
+                </div>
 
-            <h1 className="font-display text-[38px] leading-[0.98] tracking-[-0.015em] text-white sm:text-[50px] lg:text-[58px]">
-              {item.title}
-            </h1>
+                <h1 className="font-display text-[32px] leading-[1.0] tracking-[-0.015em] text-white sm:text-[50px] lg:text-[58px]">
+                  {item.title}
+                </h1>
+              </div>
+            </div>
 
             <p className="mt-3 line-clamp-3 max-w-[58ch] text-[14px] leading-[1.6] text-[#cbd9ec] sm:text-[14.5px]">
               {item.synopsis}

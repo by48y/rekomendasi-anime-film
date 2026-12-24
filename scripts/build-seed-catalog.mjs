@@ -29,50 +29,109 @@ const GENRE_ID_MAP = {
   Thriller: 'Thriller',
 };
 
-const ANIME_CURATION = [
-  // senang (warm / joyful / inspiring)
-  { id: 101348, moods: ['senang', 'tegang'], note: 'Petualangan penuh ambisi dan karakter yang tumbuh kuat bersama.' },
-  { id: 20958, moods: ['senang'], note: 'Energi persahabatan tim voli yang langsung menyuntikkan semangat.' }, // Haikyuu S2
-  { id: 154587, moods: ['senang', 'santai', 'sedih'], note: 'Perjalanan tenang pasca-petualangan yang hangat dan menyentuh hati.' }, // Frieren
-  { id: 20583, moods: ['senang'], note: 'Lomba lari penuh gairah yang bikin suasana hati langsung terangkat.' }, // Haikyuu S1
-  { id: 1535, moods: ['tegang'], note: 'Duel pikiran paling ikonik antara kecerdasan dan ambisi.' }, // Death Note
-  { id: 16498, moods: ['tegang'], note: 'Aksi intens, misteri berlapis, dan tensi yang tak pernah turun.' }, // AoT
-  { id: 113415, moods: ['tegang', 'senang'], note: 'Koreografi aksi tajam dengan ritme cerita cepat dan modern.' }, // Jujutsu Kaisen
-  { id: 101922, moods: ['tegang', 'senang'], note: 'Visual memukau dengan ikatan kakak-adik yang emosional.' }, // Demon Slayer
-  { id: 1, moods: ['santai', 'tegang'], note: 'Nuansa jazz noir santai bercampur aksi luar angkasa klasik.' }, // Cowboy Bebop
-  { id: 21519, moods: ['romantis', 'sedih'], note: 'Kisah cinta melintasi waktu dengan langit senja yang ikonik.' }, // Your Name
-  { id: 20954, moods: ['sedih', 'romantis'], note: 'Potret jujur soal penyesalan, penerimaan diri, dan pengampunan.' }, // A Silent Voice
-  { id: 20665, moods: ['sedih', 'romantis'], note: 'Musik piano dan biola yang mengaduk rasa kehilangan dan harapan.' }, // Your Lie in April
-  { id: 199, moods: ['santai', 'senang'], note: 'Dunia fantasi Ghibli yang hangat, penuh keajaiban, dan abadi.' }, // Spirited Away
-  { id: 431, moods: ['romantis', 'santai', 'senang'], note: 'Fantasi lembut dengan kastil bergerak dan kisah cinta menenangkan.' }, // Howl's Moving Castle
-  { id: 523, moods: ['santai', 'senang'], note: 'Keseharian pedesaan Jepang yang damai dan menyembuhkan pikiran.' }, // Totoro
-  { id: 124194, moods: ['santai'], note: 'Cerita kemah musim dingin yang tenang, cocok melepas penat.' }, // Laid-Back Camp S2
-  { id: 98444, moods: ['santai'], note: 'Angin gunung, api unggun, dan kopi hangat dalam setiap episode.' }, // Yuru Camp
-  { id: 130003, moods: ['tertawa', 'senang'], note: 'Lelucon musik dan dinamika band SMA yang segar dan menghibur.' }, // Bocchi the Rock!
-  { id: 140960, moods: ['tertawa', 'senang', 'santai'], note: 'Keluarga mata-mata palsu yang penuh salah paham kocak dan hangat.' }, // Spy x Family
-  { id: 101921, moods: ['tertawa', 'romantis'], note: 'Perang gengsi cinta di ruang OSIS dengan timing komedi brilian.' }, // Kaguya-sama S1
-  { id: 21202, moods: ['tertawa'], note: 'Parodi fantasi penuh kekacauan kocak tanpa beban berpikir.' }, // KonoSuba
-  { id: 21087, moods: ['tertawa', 'senang'], note: 'Pahlawan terkuat yang justru santai menghadapi absurditas dunia.' }, // One Punch Man
-  { id: 101759, moods: ['tegang', 'sedih'], note: 'Misteri pelarian dari panti asuhan dengan ketegangan psikologis tajam.' }, // Promised Neverland S1
-  { id: 9253, moods: ['tegang', 'sedih'], note: 'Eksperimen perjalanan waktu yang perlahan berubah jadi thriller brilian.' }, // Steins;Gate
-  { id: 21827, moods: ['sedih', 'santai'], note: 'Surat-surat indah tentang belajar memahami arti kata mencintai.' }, // Violet Evergarden
-  { id: 11061, moods: ['senang', 'tegang'], note: 'Petualangan klasik penuh kecerdikan strategi dan persahabatan.' }, // HxH 2011
-  { id: 5114, moods: ['senang', 'tegang', 'sedih'], note: 'Kisah saudara dengan dunia penuh makna, aksi, dan penutup memuaskan.' }, // FMAB
-  { id: 10087, moods: ['tegang'], note: 'Pertarungan ideologi megah dengan atmosfer malam yang gelap.' }, // Fate/Zero
-  { id: 21355, moods: ['tegang', 'sedih'], note: 'Thriller fantasi psikologis tentang bertahan di siklus tanpa akhir.' }, // Re:Zero
-  { id: 114236, moods: ['romantis', 'santai'], note: 'Romansa sederhana dan tulus antara dua sahabat sekolah.' }, // Horimiya
-  { id: 20755, moods: ['tertawa', 'senang', 'sedih'], note: 'Kelas unik dengan guru nyentrik yang penuh tawa sekaligus haru.' }, // Assassination Classroom
-  { id: 21507, moods: ['tertawa', 'senang', 'sedih'], note: 'Aksi psikis visual liar yang justru sangat hangat tentang tumbuh dewasa.' }, // Mob Psycho 100
-  { id: 127230, moods: ['tegang', 'tertawa'], note: 'Aksi brutal nan bergaya dengan karakter yang terasa jujur dan unik.' }, // Chainsaw Man
-  { id: 11111, moods: ['tegang', 'sedih'], note: 'Misteri sekolah berhantu dengan atmosfer dingin dan twist tak terduga.' }, // Another
-  { id: 120377, moods: ['tegang', 'sedih', 'romantis'], note: 'Neon distopia emosional dengan irama cepat yang membekas lama.' }, // Cyberpunk: Edgerunners
-  { id: 106286, moods: ['romantis', 'sedih'], note: 'Pengendali cuaca dan doa langit cerah di tengah hujan kota Tokyo.' }, // Weathering With You
-  { id: 142838, moods: ['santai', 'romantis'], note: 'Kehangatan cosplay dan ketulusan mengejar hal yang dicintai.' }, // My Dress-Up Darling
-  { id: 136430, moods: ['santai', 'senang'], note: 'Perjalanan kota malam yang visualnya seperti lukisan bergerak.' }, // Suzume (wait check ID!)
-  { id: 104578, moods: ['senang', 'santai'], note: 'Kisah persahabatan tenang dan penuh energi positif.' }, // AoT S3p2? let's skip duplicate uncertain IDs and fetch top by AniList!
+// Matched strictly by lowercased title fragment (never guessed numeric IDs)
+const ANIME_CURATION_BY_TITLE = [
+  { match: 'fullmetal alchemist: brotherhood', moods: ['senang', 'tegang', 'sedih'], note: 'Kisah dua saudara dengan dunia penuh makna, aksi tajam, dan penutup memuaskan.' },
+  { match: 'attack on titan', moods: ['tegang', 'sedih'], note: 'Tensi tinggi, misteri berlapis, dan pertempuran emosional yang tak pernah kendur.' },
+  { match: 'hunter x hunter', moods: ['senang', 'tegang'], note: 'Petualangan klasik penuh kecerdikan strategi dan persahabatan sejati.' },
+  { match: 'death note', moods: ['tegang'], note: 'Duel pikiran paling ikonik antara kecerdasan, strategi, dan ambisi.' },
+  { match: 'jujutsu kaisen', moods: ['tegang', 'senang'], note: 'Koreografi aksi tajam dengan ritme cerita cepat dan visual modern.' },
+  { match: 'demon slayer', moods: ['tegang', 'senang'], note: 'Visual memukau dengan ikatan kakak-adik yang hangat dan emosional.' },
+  { match: 'kimetsu no yaiba', moods: ['tegang', 'senang'], note: 'Visual memukau dengan ikatan kakak-adik yang hangat dan emosional.' },
+  { match: 'cowboy bebop', moods: ['santai', 'tegang'], note: 'Nuansa jazz noir santai bercampur aksi luar angkasa klasik.' },
+  { match: 'your name', moods: ['romantis', 'sedih'], note: 'Kisah cinta melintasi waktu dengan langit senja yang ikonik.' },
+  { match: 'kimi no na wa', moods: ['romantis', 'sedih'], note: 'Kisah cinta melintasi waktu dengan langit senja yang ikonik.' },
+  { match: 'a silent voice', moods: ['sedih', 'romantis'], note: 'Potret jujur soal penyesalan, penerimaan diri, dan pengampunan.' },
+  { match: 'koe no katachi', moods: ['sedih', 'romantis'], note: 'Potret jujur soal penyesalan, penerimaan diri, dan pengampunan.' },
+  { match: 'your lie in april', moods: ['sedih', 'romantis'], note: 'Musik piano dan biola yang mengaduk rasa kehilangan dan harapan.' },
+  { match: 'shigatsu wa kimi no uso', moods: ['sedih', 'romantis'], note: 'Musik piano dan biola yang mengaduk rasa kehilangan dan harapan.' },
+  { match: 'spirited away', moods: ['santai', 'senang'], note: 'Dunia fantasi Ghibli yang hangat, penuh keajaiban, dan abadi.' },
+  { match: 'howl', moods: ['romantis', 'santai', 'senang'], note: 'Fantasi lembut dengan kastil bergerak dan kisah cinta menenangkan.' },
+  { match: 'totoro', moods: ['santai', 'senang'], note: 'Keseharian pedesaan Jepang yang damai dan menyembuhkan pikiran.' },
+  { match: 'frieren', moods: ['santai', 'senang', 'sedih'], note: 'Perjalanan tenang pasca-petualangan yang hangat dan menyentuh hati.' },
+  { match: 'bocchi the rock', moods: ['tertawa', 'senang'], note: 'Lelucon musik dan dinamika band SMA yang segar dan menghibur.' },
+  { match: 'spy x family', moods: ['tertawa', 'senang', 'santai'], note: 'Keluarga mata-mata palsu yang penuh salah paham kocak dan hangat.' },
+  { match: 'kaguya-sama', moods: ['tertawa', 'romantis'], note: 'Perang gengsi cinta di ruang OSIS dengan timing komedi brilian.' },
+  { match: 'one-punch man', moods: ['tertawa', 'senang'], note: 'Pahlawan terkuat yang justru santai menghadapi absurditas dunia.' },
+  { match: 'one piece', moods: ['senang', 'tertawa'], note: 'Pelayaran panjang penuh mimpi besar, persahabatan, dan dunia luas tak terbatas.' },
+  { match: 'steins;gate', moods: ['tegang', 'sedih'], note: 'Eksperimen perjalanan waktu yang perlahan berubah jadi thriller brilian.' },
+  { match: 'violet evergarden', moods: ['sedih', 'santai'], note: 'Surat-surat indah tentang belajar memahami arti kata mencintai.' },
+  { match: 'mob psycho', moods: ['tertawa', 'senang', 'sedih'], note: 'Aksi psikis visual liar yang justru sangat hangat tentang tumbuh dewasa.' },
+  { match: 'chainsaw man', moods: ['tegang', 'tertawa'], note: 'Aksi brutal nan bergaya dengan karakter yang jujur dan tak terduga.' },
+  { match: 'edgerunners', moods: ['tegang', 'sedih', 'romantis'], note: 'Distopia neon emosional dengan irama cepat yang membekas lama.' },
+  { match: 'weathering with you', moods: ['romantis', 'sedih'], note: 'Kisah hangat di tengah hujan kota Tokyo dengan visual atmosferik.' },
+  { match: 'haikyu', moods: ['senang', 'tertawa'], note: 'Energi persahabatan tim voli yang langsung menyuntikkan semangat.' },
+  { match: 'naruto', moods: ['senang', 'tegang'], note: 'Perjalanan pantang menyerah, rivalitas, dan ikatan pertemanan klasik.' },
+  { match: 'my hero academia', moods: ['senang', 'tegang'], note: 'Semangat pahlawan muda dengan aksi penuh warna dan momen heroik.' },
+  { match: 'tokyo ghoul', moods: ['tegang', 'sedih'], note: 'Atmosfer kota malam kelam dengan pergulatan identitas yang intens.' },
+  { match: 'promised neverland', moods: ['tegang', 'sedih'], note: 'Misteri pelarian dari panti asuhan dengan ketegangan psikologis tajam.' },
+  { match: 'assassination classroom', moods: ['tertawa', 'senang', 'sedih'], note: 'Kelas unik dengan guru nyentrik yang penuh tawa sekaligus haru.' },
+  { match: 'horimiya', moods: ['romantis', 'santai'], note: 'Romansa sederhana dan tulus antara dua sahabat sekolah.' },
+  { match: 'clannad', moods: ['sedih', 'romantis'], note: 'Drama keluarga dan cinta yang perlahan memuncak jadi sangat mengharukan.' },
+  { match: 'laid-back camp', moods: ['santai'], note: 'Angin gunung, api unggun, dan kopi hangat dalam setiap episode.' },
+  { match: 'yuru camp', moods: ['santai'], note: 'Angin gunung, api unggun, dan kopi hangat dalam setiap episode.' },
+  { match: 'mushishi', moods: ['santai'], note: 'Cerita hening tentang roh alam yang menenangkan seperti hujan sore.' },
+  { match: 'nana', moods: ['romantis', 'sedih'], note: 'Persahabatan, musik, dan cinta dewasa di Tokyo yang terasa sangat nyata.' },
+  { match: 'fruits basket', moods: ['romantis', 'sedih', 'santai'], note: 'Kehangatan menerima luka diri bersama keluarga besar penuh rahasia.' },
+  { match: 'k-on', moods: ['santai', 'tertawa', 'senang'], note: 'Secangkir teh, kue sepulang sekolah, dan musik ringan tanpa tekanan.' },
+  { match: 'barakamon', moods: ['santai', 'tertawa', 'senang'], note: 'Kehidupan pulau yang jujur, kocak, dan menenangkan pikiran yang penat.' },
+  { match: 'sangatsu no lion', moods: ['sedih', 'santai'], note: 'Kisah hangat soal kesepian, shogi, dan keluarga yang merangkul perlahan.' },
+  { match: 'march comes in like a lion', moods: ['sedih', 'santai'], note: 'Kisah hangat soal kesepian, shogi, dan keluarga yang merangkul perlahan.' },
+  { match: 'vinland saga', moods: ['tegang', 'sedih'], note: 'Epik bersejarah tentang dendam, kehilangan, dan arti kedamaian.' },
+  { match: 'erased', moods: ['tegang', 'sedih'], note: 'Thriller waktu yang emosional tentang mencoba mengubah tragedi masa kecil.' },
+  { match: 'monster', moods: ['tegang', 'sedih'], note: 'Misteri psikologis lambat namun menghantui dari awal sampai akhir.' },
+  { match: 'code geass', moods: ['tegang'], note: 'Taktik pemberontakan brilian dengan intrik dan akhir legendaris.' },
+  { match: 're:zero', moods: ['tegang', 'sedih'], note: 'Thriller fantasi psikologis tentang bertahan di siklus tanpa akhir.' },
+  { match: 'gintama', moods: ['tertawa', 'senang'], note: 'Parodi cerdas dan komedi absurd yang sewaktu-waktu menghangatkan hati.' },
+  { match: 'baccano', moods: ['tegang', 'tertawa'], note: 'Aksi jazz penuh karakter eksentrik dengan alur lompat-lompat yang seru.' },
+  { match: 'samurai champloo', moods: ['santai', 'tegang'], note: 'Perjalanan samurai klasik berbalut ritme hip-hop yang stylish.' },
+  { match: 'angel beats', moods: ['sedih', 'tertawa'], note: 'Humor ringan di babak awal yang diam-diam menyiapkan perpisahan mengharukan.' },
+  { match: 'toradora', moods: ['romantis', 'tertawa', 'sedih'], note: 'Komedi romantis SMA klasik dengan dinamika karakter yang hangat.' },
+  { match: 'josee', moods: ['romantis', 'sedih', 'santai'], note: 'Romansa lembut di kota Osaka tentang keberanian melangkah melihat dunia.' },
+  { match: 'whisker away', moods: ['romantis', 'santai'], note: 'Fantasi hangat tentang remaja dan malam musim panas yang magis.' },
+  { match: 'my dress-up darling', moods: ['romantis', 'santai', 'senang'], note: 'Kehangatan cosplay dan ketulusan mengejar hal yang dicintai.' },
+  { match: 'rascal does not dream', moods: ['romantis', 'sedih'], note: 'Dialog cerdas dibalut misteri perasaan remaja yang menyentuh.' },
+  { match: 'bunny girl senpai', moods: ['romantis', 'sedih'], note: 'Dialog cerdas dibalut misteri perasaan remaja yang menyentuh.' },
+  { match: 'kaguya', moods: ['tertawa', 'romantis'], note: 'Perang gengsi cinta di ruang OSIS dengan timing komedi brilian.' },
+  { match: 'suzume', moods: ['senang', 'sedih', 'santai'], note: 'Perjalanan melintasi kota Jepang dengan langit dan musik yang menghipnotis.' },
+  { match: 'bocchi', moods: ['tertawa', 'senang'], note: 'Lelucon musik dan dinamika band SMA yang segar dan menghibur.' },
+  { match: 'saiki k', moods: ['tertawa'], note: 'Komedi cepat tanpa jeda tentang remaja psikis yang cuma ingin hidup normal.' },
+  { match: 'nichijou', moods: ['tertawa', 'santai'], note: 'Absurditas keseharian yang kocak dan animasinya luar biasa hidup.' },
+  { match: 'grand blue', moods: ['tertawa'], note: 'Komedi kampus liar yang langsung bikin suasana jadi riang.' },
+  { match: 'hyouka', moods: ['santai', 'romantis'], note: 'Misteri kecil di ruang klub dengan atmosfer tenang dan visual meneduhkan.' },
+  { match: 'odd taxi', moods: ['tegang', 'santai'], note: 'Misteri kriminal Tokyo yang cerdas dengan dialog santai nan tajam.' },
+  { match: 'pluto', moods: ['tegang', 'sedih'], note: 'Misteri sci-fi matang dengan tempo sabar dan muatan kemanusiaan kuat.' },
+  { match: 'blue lock', moods: ['tegang', 'senang'], note: 'Kompetisi sepak bola intens dengan adrenalin tinggi di tiap babak.' },
+  { match: 'apothecary diaries', moods: ['santai', 'tegang'], note: 'Misteri istana cerdas dengan tokoh utama tajam dan jenaka.' },
+  { match: 'delicious in dungeon', moods: ['tertawa', 'senang', 'santai'], note: 'Petualangan fantasi hangat penuh masakan seru dan dinamika kelompok kocak.' },
+  { match: 'dungeon meshi', moods: ['tertawa', 'senang', 'santai'], note: 'Petualangan fantasi hangat penuh masakan seru dan dinamika kelompok kocak.' },
+  { match: 'dandadan', moods: ['tertawa', 'tegang', 'romantis'], note: 'Energi liar penuh komedi, aksi cepat, dan chemistry remaja yang menggemaskan.' },
+  { match: 'skip and loafer', moods: ['santai', 'senang', 'romantis'], note: 'Kisah masa sekolah paling lembut, hangat, dan menyenangkan hati.' },
+  { match: 'insomniacs', moods: ['santai', 'romantis'], note: 'Langit malam, fotografi bintang, dan percakapan tenang dua remaja.' },
+  { match: 'a sign of affection', moods: ['romantis', 'santai'], note: 'Romansa manis yang tenang, sopan, dan menghangatkan senyum.' },
+  { match: 'hibike', moods: ['senang', 'sedih'], note: 'Semangat klub musik tiup dengan visual dan dinamika emosi halus.' },
+  { match: 'sound! euphonium', moods: ['senang', 'sedih'], note: 'Semangat klub musik tiup dengan visual dan dinamika emosi halus.' },
+  { match: 'monogatari', moods: ['tegang', 'santai'], note: 'Gaya visual berani dan dialog filosofis cerdas yang unik.' },
+  { match: 'jujutsu', moods: ['tegang', 'senang'], note: 'Koreografi aksi tajam dengan ritme cerita cepat dan visual modern.' },
+  { match: 'bleach', moods: ['tegang', 'senang'], note: 'Aksi bergaya dengan musik ikonik dan pertarungan berenergi.' },
+  { match: 'my teen romantic comedy', moods: ['romantis', 'sedih', 'tertawa'], note: 'Dialog tajam dan proses pendewasaan yang sangat dekat dengan keseharian.' },
+  { match: 'oregairu', moods: ['romantis', 'sedih', 'tertawa'], note: 'Dialog tajam dan proses pendewasaan yang sangat dekat dengan keseharian.' },
+  { match: 'sword art online', moods: ['senang', 'tegang', 'romantis'], note: 'Petualangan dunia gim virtual penuh aksi dan hubungan emosional.' },
+  { match: 'tokyo revengers', moods: ['tegang', 'sedih'], note: 'Perjalanan waktu penuh drama persahabatan dan tekad pantang menyerah.' },
+  { match: 'noragami', moods: ['senang', 'tertawa', 'tegang'], note: 'Aksi supernatural ringan dengan humor akrab dan karakter menyenangkan.' },
+  { match: 'one punch', moods: ['tertawa', 'senang'], note: 'Pahlawan terkuat yang justru santai menghadapi absurditas dunia.' },
+  { match: 'black clover', moods: ['senang', 'tegang'], note: 'Energi persahabatan penuh semangat tanpa henti di dunia sihir.' },
+  { match: 'boku no hero', moods: ['senang', 'tegang'], note: 'Semangat pahlawan muda dengan aksi penuh warna dan momen heroik.' },
+  { match: 'dr. stone', moods: ['senang', 'tertawa'], note: 'Semangat membangun peradaban lewat sains dengan gaya seru dan kocak.' },
+  { match: 'solo leveling', moods: ['tegang', 'senang'], note: 'Aksi modern serba cepat dengan perkembangan karakter memuaskan.' },
+  { match: 'blue box', moods: ['romantis', 'senang', 'santai'], note: 'Pagi hari di gedung olahraga, mimpi masa muda, dan romansa manis.' },
+  { match: 'ao no hako', moods: ['romantis', 'senang', 'santai'], note: 'Pagi hari di gedung olahraga, mimpi masa muda, dan romansa manis.' },
+  { match: 'horimiya', moods: ['romantis', 'santai'], note: 'Romansa sederhana dan tulus antara dua sahabat sekolah.' },
+  { match: 'nisekoi', moods: ['romantis', 'tertawa'], note: 'Komedi romantis penuh salah paham ringan dan ceria.' },
+  { match: 'akatsuki no yona', moods: ['senang', 'romantis'], note: 'Petualangan kerajaan penuh karakter tumbuh kuat dan hangat.' },
+  { match: 'yona of the dawn', moods: ['senang', 'romantis'], note: 'Petualangan kerajaan penuh karakter tumbuh kuat dan hangat.' },
 ];
 
-// Cleaner approach: query AniList directly by search/popularity + curated IDs verified by API!
 const MOVIE_CURATION = [
   { query: 'Interstellar', year: 2014, rating: 8.7, runtime: 169, genres: ['Sci-Fi', 'Drama', 'Petualangan'], moods: ['sedih', 'tegang'], director: 'Christopher Nolan', synopsis: 'Ketika Bumi berada di ambang keruntuhan pangan, seorang mantan pilot memimpin misi melintasi lubang cacing demi mencari rumah baru bagi umat manusia sekaligus menepati janji pulang pada putrinya.', reason: 'Skala kosmik yang megah berpadu erat dengan ikatan ayah dan anak yang mengharukan.' },
   { query: 'Parasite', year: 2019, rating: 8.5, runtime: 132, genres: ['Thriller', 'Drama', 'Komedi'], moods: ['tegang', 'tertawa'], director: 'Bong Joon-ho', synopsis: 'Satu keluarga pengangguran perlahan menyusup bekerja di rumah keluarga kaya raya, hingga sebuah rahasia di ruang bawah tanah mengacaukan seluruh rencana mereka.', reason: 'Komedi gelap yang lihai berubah menjadi ketegangan tajam tanpa memberi jeda napas.' },
@@ -133,13 +192,26 @@ function cleanHtml(str) {
     .trim();
 }
 
+function truncateClean(text, maxLen = 330) {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen).replace(/[\s.,;:!?—-]+$/, '');
+  return `${sliced}…`;
+}
+
 function deriveAnimeMoods(media) {
   const genres = new Set(media.genres || []);
   const moods = new Set();
   if (genres.has('Comedy')) moods.add('tertawa');
   if (genres.has('Slice of Life')) moods.add('santai');
   if (genres.has('Romance')) moods.add('romantis');
-  if (genres.has('Thriller') || genres.has('Mystery') || genres.has('Horror') || genres.has('Action') || genres.has('Psychological')) {
+  if (
+    genres.has('Thriller') ||
+    genres.has('Mystery') ||
+    genres.has('Horror') ||
+    genres.has('Action') ||
+    genres.has('Psychological')
+  ) {
     moods.add('tegang');
   }
   if (genres.has('Drama')) moods.add('sedih');
@@ -150,6 +222,11 @@ function deriveAnimeMoods(media) {
   return Array.from(moods).slice(0, 3);
 }
 
+function findAnimeCuration(media) {
+  const haystack = `${media.title?.english || ''} ${media.title?.romaji || ''}`.toLowerCase();
+  return ANIME_CURATION_BY_TITLE.find((entry) => haystack.includes(entry.match)) || null;
+}
+
 async function fetchAniListBatch() {
   const query = `
     query ($page: Int, $perPage: Int) {
@@ -157,6 +234,7 @@ async function fetchAniListBatch() {
         media(type: ANIME, sort: POPULARITY_DESC, isAdult: false, averageScore_greater: 74) {
           id
           idMal
+          status
           title { romaji english native }
           format
           episodes
@@ -176,7 +254,6 @@ async function fetchAniListBatch() {
     }
   `;
 
-  // Fetch top 36 popular acclaimed + curated mood searches
   const res = await fetch('https://graphql.anilist.co', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -186,7 +263,6 @@ async function fetchAniListBatch() {
   const data = await res.json();
   const baseList = data?.data?.Page?.media ?? [];
 
-  // Also fetch 12 cozy Slice of Life / Romance / Comedy anime so all moods have rich representation
   const cozyRes = await fetch('https://graphql.anilist.co', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -195,7 +271,7 @@ async function fetchAniListBatch() {
         query {
           Page(page: 1, perPage: 16) {
             media(type: ANIME, genre_in: ["Slice of Life", "Music", "Romance"], sort: SCORE_DESC, isAdult: false, averageScore_greater: 78) {
-              id idMal
+              id idMal status
               title { romaji english native }
               format episodes duration
               seasonYear startDate { year }
@@ -218,11 +294,10 @@ async function fetchAniListBatch() {
     combined.set(m.id, m);
   }
 
-  const curationById = new Map(ANIME_CURATION.map((x) => [x.id, x]));
   const normalized = [];
 
   for (const m of combined.values()) {
-    const custom = curationById.get(m.id);
+    const custom = findAnimeCuration(m);
     const moods = custom?.moods ?? deriveAnimeMoods(m);
     const primaryMood = moods[0] ?? 'senang';
     const mappedGenres = Array.from(
@@ -230,8 +305,8 @@ async function fetchAniListBatch() {
     ).slice(0, 4);
     const year = m.seasonYear || m.startDate?.year || 2020;
     const isMovie = m.format === 'MOVIE';
-    const synopsisRaw = cleanHtml(m.description);
-    const synopsis = synopsisRaw.length > 340 ? `${synopsisRaw.slice(0, 337).trim()}...` : synopsisRaw;
+    const isOngoing = m.status === 'RELEASING' && !m.episodes;
+    const synopsis = truncateClean(cleanHtml(m.description), 330);
 
     normalized.push({
       id: `anime-${m.id}`,
@@ -243,18 +318,21 @@ async function fetchAniListBatch() {
       year,
       rating: m.averageScore ? Number((m.averageScore / 10).toFixed(1)) : 8.0,
       popularity: m.popularity || 50000,
-      format: isMovie ? 'Film Anime' : 'Serial Anime',
+      format: isMovie ? 'Film Anime' : isOngoing ? 'Serial Berjalan' : 'Serial Anime',
       runtimeMinutes: m.duration || (isMovie ? 110 : 24),
-      episodes: isMovie ? null : (m.episodes || 12),
+      episodes: isMovie ? null : m.episodes ?? (isOngoing ? null : 12),
       genres: mappedGenres,
       moods,
       poster: m.coverImage.extraLarge || m.coverImage.large,
       banner: m.bannerImage || null,
       accentColor: m.coverImage.color || '#3b82f6',
       creator: m.studios?.nodes?.[0]?.name || 'Studio Anime',
-      synopsis: synopsis || 'Anime pilihan populer yang tersedia langsung dari basis data AniList.',
+      synopsis: synopsis || 'Anime pilihan populer dari basis data AniList.',
       reason: custom?.note || ANIME_REASON_MAP[primaryMood],
-      trailerUrl: m.trailer?.site === 'youtube' && m.trailer?.id ? `https://www.youtube.com/watch?v=${m.trailer.id}` : null,
+      trailerUrl:
+        m.trailer?.site === 'youtube' && m.trailer?.id
+          ? `https://www.youtube.com/watch?v=${m.trailer.id}`
+          : null,
       externalUrl: `https://anilist.co/anime/${m.id}`,
     });
   }
@@ -273,7 +351,6 @@ async function fetchImdbPoster(query, expectedYear) {
   if (!candidates.length) return null;
   const exactYear = candidates.find((c) => Math.abs((c.y || 0) - expectedYear) <= 1);
   const pick = exactYear || candidates[0];
-  // Scale down ultra-huge raw URLs slightly for fast mobile loading while keeping crispness
   const poster = pick.i.imageUrl.replace(/\._V1_\./, '._V1_QL75_UX540_.');
   return { id: pick.id, poster, title: pick.l, year: pick.y || expectedYear, rank: pick.rank || 5000 };
 }
@@ -287,17 +364,20 @@ async function fetchMovies() {
         console.warn('SKIP movie (no poster):', movie.query);
         continue;
       }
-      // Convert IMDb rank into popularity score comparable to AniList
       const pop = Math.max(40000, 320000 - Math.min(imdb.rank, 5000) * 35);
       results.push({
         id: `film-${imdb.id}`,
         externalId: imdb.id,
         source: 'imdb-curated',
         type: 'film',
-        title: movie.query === 'Dune Part Two' ? 'Dune: Part Two'
-          : movie.query === 'Spider-Man Into the Spider-Verse' ? 'Spider-Man: Into the Spider-Verse'
-          : movie.query === 'Mad Max Fury Road' ? 'Mad Max: Fury Road'
-          : movie.query,
+        title:
+          movie.query === 'Dune Part Two'
+            ? 'Dune: Part Two'
+            : movie.query === 'Spider-Man Into the Spider-Verse'
+              ? 'Spider-Man: Into the Spider-Verse'
+              : movie.query === 'Mad Max Fury Road'
+                ? 'Mad Max: Fury Road'
+                : movie.query,
         originalTitle: movie.query,
         year: movie.year,
         rating: movie.rating,

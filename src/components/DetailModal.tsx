@@ -71,12 +71,14 @@ export function DetailModal({
           >
             {/* Banner backdrop */}
             <div className="relative h-44 w-full overflow-hidden sm:h-52">
-              <img
-                src={item.banner || item.poster}
-                alt=""
-                aria-hidden="true"
-                className="h-full w-full object-cover opacity-55 blur-[4px] scale-105"
-              />
+              {(item.banner || item.poster) ? (
+                <img
+                  src={item.banner || item.poster}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-full w-full object-cover opacity-55 blur-[4px] scale-105"
+                />
+              ) : null}
               <div className="absolute inset-0 bg-gradient-to-t from-[#0b1322] via-[#0b1322]/50 to-[#0b1322]/25" />
 
               <button

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Bookmark,
@@ -224,8 +225,8 @@ function SidebarContent({
           <div className="my-1.5 h-px w-7 bg-white/12" />
 
           {/* Mood colored status dots */}
-          <div className="flex flex-col items-center gap-2">
-            {MOODS.slice(0, 4).map((mood) => {
+          <div className="flex flex-col items-center gap-1.5">
+            {MOODS.map((mood) => {
               const selected = activeMood === mood.id;
               return (
                 <div key={mood.id} className="group relative">
@@ -291,7 +292,7 @@ function SidebarContent({
   return (
     <div className="glass-sidebar flex h-full w-[268px] overflow-hidden p-2.5 text-[#f4f7fb]">
       {/* Left main frosted glass pane */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-between pr-0">
+      <div className="no-scrollbar relative z-10 flex min-w-0 flex-1 flex-col justify-between overflow-y-auto pr-0">
         <div className="flex flex-col gap-3">
           {/* Brand header */}
           <div className="flex items-center justify-between gap-2 px-1 pt-0.5">
@@ -443,7 +444,7 @@ function SidebarContent({
             </div>
 
             <div className="flex flex-col gap-1">
-              {MOODS.slice(0, 5).map((mood) => {
+              {MOODS.map((mood) => {
                 const selected = activeMood === mood.id;
                 const count = moodCounts[mood.id] || 0;
                 return (
@@ -454,7 +455,7 @@ function SidebarContent({
                       onSelectMood(selected ? 'semua' : mood.id);
                       if (isMobileDrawer) onCloseMobile();
                     }}
-                    className={`flex h-8 w-full items-center justify-between rounded-xl px-2.5 text-[12px] transition-colors duration-150 ${
+                    className={`flex h-7 w-full items-center justify-between rounded-xl px-2.5 text-[11.5px] transition-colors duration-150 ${
                       selected
                         ? 'border border-white/24 bg-white/14 font-semibold text-white'
                         : 'border border-white/[0.06] bg-white/[0.03] text-white/80 hover:bg-white/[0.09]'
@@ -611,6 +612,55 @@ function SidebarContent({
 }
 
 export function GlassySidebar(props: GlassySidebarProps) {
+  useEffect(() => {
+    if (!props.mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') props.onCloseMobile();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [props.mobileOpen, props.onCloseMobile]);
+
+  const mobileDrawer =
+    typeof document !== 'undefined'
+      ? createPortal(
+          <AnimatePresence>
+            {props.mobileOpen && (
+              <div
+                className="fixed inset-0 z-[100] lg:hidden"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Menu navigasi"
+              >
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={props.onCloseMobile}
+                  className="absolute inset-0 bg-[#040812]/78 backdrop-blur-sm"
+                />
+                <motion.div
+                  initial={{ x: '-100%', opacity: 0.85 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: '-100%', opacity: 0.85 }}
+                  transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+                  className="absolute inset-y-3 left-3 flex"
+                >
+                  <SidebarContent {...props} isMobileDrawer />
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )
+      : null;
+
   return (
     <>
       {/* Desktop persistent floating glassy pill */}
@@ -623,30 +673,8 @@ export function GlassySidebar(props: GlassySidebarProps) {
         <SidebarContent {...props} />
       </div>
 
-      {/* Mobile slide-over glassy drawer */}
-      <AnimatePresence>
-        {props.mobileOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={props.onCloseMobile}
-              className="absolute inset-0 bg-[#040812]/72 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ x: '-100%', opacity: 0.85 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: '-100%', opacity: 0.85 }}
-              transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-              className="absolute inset-y-3 left-3 flex"
-            >
-              <SidebarContent {...props} isMobileDrawer />
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Mobile slide-over glassy drawer rendered outside stacking context */}
+      {mobileDrawer}
     </>
   );
 }

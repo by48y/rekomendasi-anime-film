@@ -250,60 +250,79 @@ export async function searchMoviesLive(query: string): Promise<MediaItem[]> {
     }
   }
 
-  // 2) Keyless live movie search via IMDb Suggest API
+  // 2) Keyless CORS-safe live movie search via Wikipedia API (origin=* works on all domains)
   try {
-    const clean = query.toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (!clean) return [];
-    const slug = encodeURIComponent(query.toLowerCase().trim().replace(/\s+/g, '_'));
-    const res = await fetchWithTimeout(`https://v3.sg.media-imdb.com/suggestion/${clean[0]}/${slug}.json`, {}, 4500);
+    const searchUrl =
+      `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*` +
+      `&generator=search&gsrsearch=${encodeURIComponent(query + ' film')}&gsrlimit=6` +
+      `&prop=extracts&exintro=1&explaintext=1&exsentences=2`;
+    const res = await fetchWithTimeout(searchUrl, {}, 4500);
     if (!res.ok) return [];
     const json = await res.json();
-    const candidates = (json?.d || [])
-      .filter((c: any) => c.i?.imageUrl && (c.qid === 'movie' || c.qid === 'feature' || c.q === 'feature'))
-      .slice(0, 6);
+    const pages = Object.values(json?.query?.pages || {}) as Array<{
+      pageid: number;
+      title: string;
+      extract?: string;
+    }>;
 
-    return await Promise.all(
-      candidates.map(async (c: any): Promise<MediaItem> => {
-        const poster = String(c.i.imageUrl).replace(/\._V1_\./, '._V1_QL75_UX540_.');
-        let synopsis = `${c.l}${c.y ? ` (${c.y})` : ''} — dibintangi ${c.s || 'pemeran ternama'}.`;
+    const filmPages = pages
+      .filter((p) => {
+        const text = `${p.title} ${p.extract || ''}`.toLowerCase();
+        return text.includes('film') || text.includes('movie');
+      })
+      .slice(0, 4);
+
+    const resolved = await Promise.all(
+      filmPages.map(async (p): Promise<MediaItem | null> => {
         try {
-          const wikiTitle = encodeURIComponent(`${c.l.replace(/\s+/g, '_')}_(film)`);
-          const wRes = await fetchWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`, {}, 2600);
-          if (wRes.ok) {
-            const w = await wRes.json();
-            if (w.extract && w.type !== 'disambiguation') {
-              synopsis = w.extract.length > 320 ? `${w.extract.slice(0, 317).trim()}...` : w.extract;
-            }
-          }
+          const sumRes = await fetchWithTimeout(
+            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(p.title.replace(/\s+/g, '_'))}`,
+            {},
+            3000
+          );
+          if (!sumRes.ok) return null;
+          const sum = await sumRes.json();
+          const poster = sum.originalimage?.source || sum.thumbnail?.source;
+          if (!poster) return null;
+          const yearMatch = String(sum.extract || p.extract || '').match(/\b(19|20)\d{2}\b/);
+          const year = yearMatch ? Number(yearMatch[0]) : 2020;
+          const cleanTitle = p.title.replace(/\s*\([^)]*film\)\s*$/i, '').trim();
+          const rawExtract = String(sum.extract || p.extract || '').trim();
+          const synopsis =
+            rawExtract.length > 320
+              ? `${rawExtract.slice(0, 317).replace(/[\s.,;:!?—-]+$/, '')}…`
+              : rawExtract || 'Film dari pencarian langsung katalog publik.';
+          return {
+            id: `wiki-film-${p.pageid}`,
+            externalId: String(p.pageid),
+            source: 'imdb-live',
+            type: 'film',
+            title: cleanTitle,
+            originalTitle: cleanTitle,
+            year,
+            rating: 7.5,
+            popularity: 120000,
+            format: 'Film',
+            runtimeMinutes: 118,
+            episodes: null,
+            genres: ['Drama'],
+            moods: ['santai', 'tegang'],
+            poster,
+            banner: null,
+            accentColor: '#3b82f6',
+            creator: 'Wikipedia Cinema',
+            synopsis,
+            reason: 'Hasil pencarian langsung dari ensiklopedia film publik.',
+            trailerUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(cleanTitle + ' ' + year + ' official trailer')}`,
+            externalUrl: sum.content_urls?.desktop?.page || null,
+          };
         } catch {
-          // keep compact IMDb summary
+          return null;
         }
-        return {
-          id: `film-${c.id}`,
-          externalId: c.id,
-          source: 'imdb-live',
-          type: 'film',
-          title: c.l,
-          originalTitle: c.l,
-          year: c.y || 2020,
-          rating: 7.4,
-          popularity: Math.max(20000, 260000 - Math.min(c.rank || 5000, 8000) * 28),
-          format: 'Film',
-          runtimeMinutes: 118,
-          episodes: null,
-          genres: ['Drama'],
-          moods: ['santai', 'tegang'],
-          poster,
-          banner: null,
-          accentColor: '#3b82f6',
-          creator: c.s ? String(c.s).split(',')[0] : 'Live IMDb',
-          synopsis,
-          reason: 'Hasil pencarian langsung dengan poster asli dari katalog publik.',
-          trailerUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(c.l + ' ' + (c.y || '') + ' official trailer')}`,
-          externalUrl: `https://www.imdb.com/title/${c.id}/`,
-        };
       })
     );
+
+    return resolved.filter((item): item is MediaItem => item !== null);
   } catch {
     return [];
   }

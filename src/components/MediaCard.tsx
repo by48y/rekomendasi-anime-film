@@ -36,7 +36,7 @@ export function MediaCard({
         onClick={() => onOpenDetail(item)}
         aria-label={`Buka detail ${item.title}`}
         className={`relative block overflow-hidden bg-[#101c31] text-left focus-visible:outline-none ${
-          featured ? 'aspect-[16/10] w-full sm:aspect-[2/3] sm:w-[44%] sm:shrink-0' : 'aspect-[2/3] w-full'
+          featured ? 'aspect-[2/3] w-full sm:w-[44%] sm:shrink-0' : 'aspect-[2/3] w-full'
         }`}
       >
         {!imgBroken ? (
@@ -127,31 +127,33 @@ export function MediaCard({
         type="button"
         onClick={() => onOpenDetail(item)}
         className={`flex flex-1 flex-col justify-between gap-2 p-3.5 text-left ${
-          featured ? 'sm:p-5' : ''
+          featured ? 'sm:p-5 sm:pt-14' : ''
         }`}
       >
         <div>
-          <div className="flex items-start justify-between gap-2">
-            <h3
-              className={`font-semibold leading-snug text-white ${
-                featured ? 'font-display text-[28px] font-normal leading-[1.06] sm:text-[32px]' : 'line-clamp-1 text-[14px]'
-              }`}
-            >
-              {item.title}
-            </h3>
+          <h3
+            className={`font-semibold leading-snug text-white ${
+              featured
+                ? 'line-clamp-2 text-[14px] sm:line-clamp-none sm:font-display sm:text-[30px] sm:font-normal sm:leading-[1.06]'
+                : 'line-clamp-1 text-[14px]'
+            }`}
+          >
+            {item.title}
+          </h3>
+
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-[#9cb3ce]">
+            <span className="line-clamp-1">
+              {formatDurationClean(item)} · {item.genres.slice(0, 2).join(', ')}
+            </span>
             {featured && (
-              <span className="tabular-nums shrink-0 rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#ffd37d]">
+              <span className="tabular-nums hidden shrink-0 rounded-full bg-[#f2b84b]/18 px-2 py-0.5 text-[10.5px] font-semibold text-[#ffd37d] sm:inline-flex">
                 Cocok {item.matchScore}%
               </span>
             )}
           </div>
 
-          <p className="mt-1 line-clamp-1 text-[11.5px] text-[#9cb3ce]">
-            {formatDurationClean(item)} · {item.genres.slice(0, 2).join(', ')}
-          </p>
-
           {featured && (
-            <>
+            <div className="hidden sm:block">
               <p className="mt-3 line-clamp-3 text-[13px] leading-[1.58] text-[#cbd9ec]">
                 {item.synopsis}
               </p>
@@ -159,18 +161,16 @@ export function MediaCard({
                 <span className="font-semibold text-[#ffd37d]">Alasan cocok: </span>
                 {item.matchReason}
               </p>
-            </>
+            </div>
           )}
 
-          {!featured && (
-            <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-[1.45] text-[#b4c8e0]">
-              {item.matchReason}
-            </p>
-          )}
+          <p className={`mt-1.5 line-clamp-2 text-[11.5px] leading-[1.45] text-[#b4c8e0] ${featured ? 'sm:hidden' : ''}`}>
+            {item.matchReason}
+          </p>
         </div>
 
         {featured && (
-          <span className="mt-2 inline-flex w-fit items-center rounded-full bg-white/12 px-3.5 py-1.5 text-[12px] font-semibold text-white transition-colors group-hover:bg-white group-hover:text-[#0e1626]">
+          <span className="mt-2 hidden w-fit items-center rounded-full bg-white/12 px-3.5 py-1.5 text-[12px] font-semibold text-white transition-colors group-hover:bg-white group-hover:text-[#0e1626] sm:inline-flex">
             Buka detail
           </span>
         )}

@@ -5,6 +5,9 @@ export function formatDuration(item: MediaItem): string {
   if (item.type === 'anime' && item.episodes) {
     return `${item.episodes} eps · ${item.runtimeMinutes} mnt`;
   }
+  if (item.type === 'anime' && !item.episodes) {
+    return item.format === 'Film Anime' ? `${item.runtimeMinutes} menit` : `Berjalan · ${item.runtimeMinutes} mnt/eps`;
+  }
   const hrs = Math.floor(item.runtimeMinutes / 60);
   const mins = item.runtimeMinutes % 60;
   if (hrs > 0 && mins > 0) return `${hrs}j ${mins}m`;
@@ -15,6 +18,9 @@ export function formatDuration(item: MediaItem): string {
 export function formatDurationClean(item: MediaItem): string {
   if (item.type === 'anime' && item.episodes) {
     return `${item.episodes} episode`;
+  }
+  if (item.type === 'anime' && !item.episodes) {
+    return item.format === 'Film Anime' ? `${item.runtimeMinutes} mnt` : 'Ongoing';
   }
   const hrs = Math.floor(item.runtimeMinutes / 60);
   const mins = item.runtimeMinutes % 60;
@@ -107,9 +113,7 @@ export function filterAndRank(items: MediaItem[], filters: FilterState): RankedM
     if (!matchesTimeSlot(item, filters.timeSlot)) return false;
     const selectedMood = filters.mood;
     if (selectedMood !== 'semua' && !q) {
-      const directMood = item.moods.includes(selectedMood);
-      const genreOverlap = item.genres.some((g) => MOOD_BY_ID[selectedMood].preferredGenres.includes(g));
-      if (!directMood && !genreOverlap) return false;
+      if (!item.moods.includes(selectedMood)) return false;
     }
     if (q) {
       const haystack = `${item.title} ${item.originalTitle || ''} ${item.creator} ${item.genres.join(' ')} ${item.year}`.toLowerCase();

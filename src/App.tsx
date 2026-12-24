@@ -468,8 +468,8 @@ export default function App() {
           {/* Subtle footer disclosing real data sources */}
           <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-5 text-[12px] text-[#8da5c4]">
             <p>
-              SoraKino · Data anime dari AniList GraphQL (cadangan Jikan), poster film dari{' '}
-              {hasTmdbKey() ? 'TMDB API v3' : 'IMDb public catalog'}.
+              SoraKino · Data anime dari AniList GraphQL (cadangan Jikan), film dari{' '}
+              {hasTmdbKey() ? 'TMDB API v3' : 'katalog IMDb terkurasi & Wikipedia'}.
             </p>
             <p>Favorit dan antrean tersimpan otomatis di browser perangkatmu.</p>
           </footer>
