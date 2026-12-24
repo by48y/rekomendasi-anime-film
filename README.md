@@ -8,6 +8,7 @@ Website rekomendasi anime dan film berbasis suasana hati, waktu luang, genre, da
 - **Filter lengkap**: Jenis tontonan (Semua / Anime / Film), durasi luang, genre, tahun rilis, dan urutan (Paling cocok, Rating tertinggi, Terpopuler, Terbaru).
 - **Glassy Sidebar interaktif**: Dapat diciutkan (`Ctrl+B`) ke dok kapsul ramping atau diperluas dengan rel putih kontekstual terpadu.
 - **Pencarian langsung (`Ctrl+K`)**: Mencari katalog lokal instan sekaligus mengambil hasil terbaru dari API publik (AniList GraphQL dengan cadangan Jikan v4 untuk anime; TMDB API v3 bila `VITE_TMDB_API_KEY` tersedia, atau katalog publik IMDb + Wikipedia tanpa API key).
+- **Mirip Favoritmu**: Rekomendasi berbasis *cosine similarity* atas vektor genre dan suasana hati dari daftar Favorit (plus sinyal lebih ringan dari Tonton Nanti). Judul yang sudah disimpan tidak direkomendasikan ulang, dan kosong secara jujur bila belum ada favorit.
 - **Halaman detail & koleksi lokal**: Sinopsis, alasan kecocokan, link trailer, rekomendasi serupa, serta Favorit, Tonton Nanti, dan status Selesai yang tersimpan di `localStorage`.
 - **Acak rekomendasi**: Roulette visual cepat untuk memilihkan satu tontonan sesuai filter aktif.
 

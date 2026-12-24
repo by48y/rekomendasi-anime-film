@@ -85,8 +85,16 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}, timeoutMs =
   }
 }
 
-export async function searchAnimeLive(query: string): Promise<MediaItem[]> {
-  if (!query.trim()) return [];
+export interface LiveSearchResult {
+  items: MediaItem[];
+  failed: boolean;
+  sourceLabel: string;
+}
+
+export async function searchAnimeLive(query: string): Promise<LiveSearchResult> {
+  if (!query.trim()) return { items: [], failed: false, sourceLabel: 'AniList' };
+  let anyFailure = false;
+
   // 1) Try AniList GraphQL (fast, CORS open, no key required)
   try {
     const gql = `
@@ -115,7 +123,7 @@ export async function searchAnimeLive(query: string): Promise<MediaItem[]> {
     if (res.ok) {
       const json = await res.json();
       const rows = json?.data?.Page?.media ?? [];
-      return rows
+      const items = rows
         .filter((m: any) => m.coverImage?.extraLarge || m.coverImage?.large)
         .map((m: any): MediaItem => {
           const genres = Array.from(new Set((m.genres || []).map((g: string) => GENRE_MAP[g] || g))).slice(0, 4) as string[];
@@ -141,15 +149,17 @@ export async function searchAnimeLive(query: string): Promise<MediaItem[]> {
             banner: m.bannerImage || null,
             accentColor: m.coverImage.color || '#3b82f6',
             creator: m.studios?.nodes?.[0]?.name || 'Studio Anime',
-            synopsis: synopsis.length > 340 ? `${synopsis.slice(0, 337).trim()}...` : synopsis || 'Data sinopsis langsung dari AniList.',
+            synopsis: synopsis.length > 340 ? `${synopsis.slice(0, 337).replace(/[\s.,;:!?—-]+$/, '')}…` : synopsis || 'Data sinopsis langsung dari AniList.',
             reason: REASON_BY_MOOD[moods[0]],
             trailerUrl: m.trailer?.site === 'youtube' && m.trailer?.id ? `https://www.youtube.com/watch?v=${m.trailer.id}` : null,
             externalUrl: `https://anilist.co/anime/${m.id}`,
           };
         });
+      return { items, failed: false, sourceLabel: 'AniList' };
     }
+    anyFailure = true;
   } catch {
-    // Fall through to Jikan fallback
+    anyFailure = true;
   }
 
   // 2) Fallback: Jikan API v4 (MyAnimeList)
@@ -159,9 +169,9 @@ export async function searchAnimeLive(query: string): Promise<MediaItem[]> {
       {},
       4500
     );
-    if (!res.ok) return [];
+    if (!res.ok) return { items: [], failed: true, sourceLabel: 'AniList & Jikan' };
     const json = await res.json();
-    return (json?.data || [])
+    const items = (json?.data || [])
       .filter((a: any) => a.images?.webp?.large_image_url || a.images?.jpg?.large_image_url)
       .map((a: any): MediaItem => {
         const genres = Array.from(new Set((a.genres || []).map((g: any) => GENRE_MAP[g.name] || g.name))).slice(0, 4) as string[];
@@ -187,20 +197,22 @@ export async function searchAnimeLive(query: string): Promise<MediaItem[]> {
           banner: null,
           accentColor: '#3b82f6',
           creator: a.studios?.[0]?.name || 'Studio Anime',
-          synopsis: synopsis.length > 340 ? `${synopsis.slice(0, 337).trim()}...` : synopsis || 'Data sinopsis langsung dari Jikan / MyAnimeList.',
+          synopsis: synopsis.length > 340 ? `${synopsis.slice(0, 337).replace(/[\s.,;:!?—-]+$/, '')}…` : synopsis || 'Data sinopsis langsung dari Jikan / MyAnimeList.',
           reason: REASON_BY_MOOD[moods[0]],
           trailerUrl: a.trailer?.url || null,
           externalUrl: a.url || null,
         };
       });
+    return { items, failed: false, sourceLabel: 'Jikan' };
   } catch {
-    return [];
+    return { items: [], failed: anyFailure || true, sourceLabel: 'AniList & Jikan' };
   }
 }
 
-export async function searchMoviesLive(query: string): Promise<MediaItem[]> {
-  if (!query.trim()) return [];
+export async function searchMoviesLive(query: string): Promise<LiveSearchResult> {
+  if (!query.trim()) return { items: [], failed: false, sourceLabel: 'Film' };
   const tmdbKey = import.meta.env.VITE_TMDB_API_KEY as string | undefined;
+  let tmdbFailed = false;
 
   // 1) If env key exists, use official TMDB API v3
   if (tmdbKey && tmdbKey.trim().length > 8) {
@@ -212,7 +224,7 @@ export async function searchMoviesLive(query: string): Promise<MediaItem[]> {
       );
       if (res.ok) {
         const json = await res.json();
-        return (json?.results || [])
+        const items = (json?.results || [])
           .filter((m: any) => m.poster_path)
           .slice(0, 10)
           .map((m: any): MediaItem => {
@@ -244,9 +256,11 @@ export async function searchMoviesLive(query: string): Promise<MediaItem[]> {
               externalUrl: `https://www.themoviedb.org/movie/${m.id}`,
             };
           });
+        return { items, failed: false, sourceLabel: 'TMDB' };
       }
+      tmdbFailed = true;
     } catch {
-      // Fall through to keyless IMDb Suggest API
+      tmdbFailed = true;
     }
   }
 
@@ -257,7 +271,7 @@ export async function searchMoviesLive(query: string): Promise<MediaItem[]> {
       `&generator=search&gsrsearch=${encodeURIComponent(query + ' film')}&gsrlimit=6` +
       `&prop=extracts&exintro=1&explaintext=1&exsentences=2`;
     const res = await fetchWithTimeout(searchUrl, {}, 4500);
-    if (!res.ok) return [];
+    if (!res.ok) return { items: [], failed: true, sourceLabel: tmdbFailed ? 'TMDB & Wikipedia' : 'Wikipedia' };
     const json = await res.json();
     const pages = Object.values(json?.query?.pages || {}) as Array<{
       pageid: number;
@@ -322,9 +336,13 @@ export async function searchMoviesLive(query: string): Promise<MediaItem[]> {
       })
     );
 
-    return resolved.filter((item): item is MediaItem => item !== null);
+    return {
+      items: resolved.filter((item): item is MediaItem => item !== null),
+      failed: false,
+      sourceLabel: 'Wikipedia',
+    };
   } catch {
-    return [];
+    return { items: [], failed: true, sourceLabel: tmdbFailed ? 'TMDB & Wikipedia' : 'Wikipedia' };
   }
 }
 

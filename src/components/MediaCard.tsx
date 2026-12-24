@@ -35,7 +35,7 @@ export function MediaCard({
         type="button"
         onClick={() => onOpenDetail(item)}
         aria-label={`Buka detail ${item.title}`}
-        className={`relative block overflow-hidden bg-[#101c31] text-left focus-visible:outline-none ${
+        className={`relative block overflow-hidden bg-[#101c31] text-left focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#82b2ff] ${
           featured ? 'aspect-[2/3] w-full sm:w-[44%] sm:shrink-0' : 'aspect-[2/3] w-full'
         }`}
       >
@@ -66,18 +66,18 @@ export function MediaCard({
 
         {/* Top badges */}
         <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
-          <span className="rounded-full bg-[#09111f]/78 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-sm border border-white/15">
+          <span className="rounded-full border border-white/16 bg-[#08101e]/86 px-2.5 py-0.5 text-[10.5px] font-semibold text-white">
             {item.type === 'anime' ? 'Anime' : 'Film'}
           </span>
         </div>
 
         {/* Bottom rating */}
         <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 text-[11.5px] font-semibold text-white">
-          <span className="tabular-nums inline-flex items-center gap-1 rounded-full bg-[#09111f]/80 px-2 py-0.5 backdrop-blur-sm border border-white/12">
+          <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-white/14 bg-[#08101e]/88 px-2 py-0.5">
             <Star className="h-3 w-3 fill-[#f2b84b] text-[#f2b84b]" />
             {item.rating.toFixed(1)}
           </span>
-          <span className="tabular-nums rounded-full bg-[#09111f]/72 px-2 py-0.5 text-[10.5px] font-medium text-[#dce8f8]">
+          <span className="tabular-nums rounded-full border border-white/10 bg-[#08101e]/80 px-2 py-0.5 text-[10.5px] font-medium text-[#dce8f8]">
             {item.year}
           </span>
         </div>
@@ -92,10 +92,10 @@ export function MediaCard({
             onToggleFavorite(item.id);
           }}
           aria-label={isFavorite ? `Hapus ${item.title} dari favorit` : `Tambahkan ${item.title} ke favorit`}
-          className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition-colors duration-150 active:scale-90 ${
+          className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-150 active:scale-90 ${
             isFavorite
-              ? 'border-[#eb6b97]/65 bg-[#eb6b97]/30 text-[#ff9ec0]'
-              : 'border-white/18 bg-[#09111f]/68 text-white/90 hover:bg-[#09111f]/90'
+              ? 'border-[#eb6b97]/70 bg-[#2a1020]/90 text-[#ff9ec0]'
+              : 'border-white/18 bg-[#08101e]/84 text-white/95 hover:bg-[#08101e]'
           }`}
         >
           <Heart className={`h-4 w-4 ${isFavorite ? 'fill-[#ff9ec0]' : ''}`} />
@@ -112,10 +112,10 @@ export function MediaCard({
               ? `Hapus ${item.title} dari tonton nanti`
               : `Simpan ${item.title} ke tonton nanti`
           }
-          className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition-colors duration-150 active:scale-90 ${
+          className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-150 active:scale-90 ${
             isWatchlisted
-              ? 'border-[#f2b84b]/65 bg-[#f2b84b]/28 text-[#ffd989]'
-              : 'border-white/18 bg-[#09111f]/68 text-white/90 hover:bg-[#09111f]/90'
+              ? 'border-[#f2b84b]/70 bg-[#2b200c]/90 text-[#ffd989]'
+              : 'border-white/18 bg-[#08101e]/84 text-white/95 hover:bg-[#08101e]'
           }`}
         >
           <Bookmark className={`h-4 w-4 ${isWatchlisted ? 'fill-[#ffd989]' : ''}`} />

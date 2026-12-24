@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Bookmark, Check, Dice5, Heart, Play, Star } from 'lucide-react';
 import type { RankedMedia } from '../types/media';
@@ -24,7 +25,14 @@ export function SpotlightHero({
   onOpenRandomizer,
   moodLabel,
 }: SpotlightHeroProps) {
+  const [posterBroken, setPosterBroken] = useState(false);
+  const [backdropBroken, setBackdropBroken] = useState(false);
   const backdropSrc = item.banner || item.poster;
+
+  useEffect(() => {
+    setPosterBroken(false);
+    setBackdropBroken(false);
+  }, [item.id]);
 
   return (
     <section
@@ -41,11 +49,12 @@ export function SpotlightHero({
           transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
           className="pointer-events-none absolute inset-0"
         >
-          {backdropSrc ? (
+          {backdropSrc && !backdropBroken ? (
             <img
               src={backdropSrc}
               alt=""
               aria-hidden="true"
+              onError={() => setBackdropBroken(true)}
               className="h-full w-full object-cover object-center opacity-40 blur-[26px] scale-110"
               loading="eager"
             />
@@ -85,11 +94,18 @@ export function SpotlightHero({
                 aria-label={`Buka detail ${item.title}`}
                 className="aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-[#111c30] shadow-lg md:hidden"
               >
-                <img
-                  src={item.poster}
-                  alt={`Poster ${item.title}`}
-                  className="h-full w-full object-cover"
-                />
+                {!posterBroken ? (
+                  <img
+                    src={item.poster}
+                    alt={`Poster ${item.title}`}
+                    onError={() => setPosterBroken(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-[#182946] p-2 text-center text-[10px] font-medium text-white/80">
+                    {item.title}
+                  </div>
+                )}
               </button>
               <div className="min-w-0 flex-1">
                 <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium text-[#d4e2f5] sm:mb-3 sm:gap-2 sm:text-[12px]">
@@ -185,16 +201,27 @@ export function SpotlightHero({
           className="poster-card group hidden aspect-[2/3] w-full overflow-hidden rounded-[22px] border border-white/22 bg-[#111c30] text-left shadow-[0_22px_48px_rgba(0,0,0,0.52)] md:block"
         >
           <AnimatePresence mode="wait">
-            <motion.img
-              key={`poster-${item.id}`}
-              src={item.poster}
-              alt={`Poster ${item.title}`}
-              initial={{ opacity: 0.25, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0.25 }}
-              transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-              className="poster-img h-full w-full object-cover"
-            />
+            {!posterBroken ? (
+              <motion.img
+                key={`poster-${item.id}`}
+                src={item.poster}
+                alt={`Poster ${item.title}`}
+                onError={() => setPosterBroken(true)}
+                initial={{ opacity: 0.25, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0.25 }}
+                transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                className="poster-img h-full w-full object-cover"
+              />
+            ) : (
+              <div
+                key={`poster-fallback-${item.id}`}
+                className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#1d345e] to-[#0b1322] p-5 text-center"
+              >
+                <span className="font-display text-2xl leading-tight text-white">{item.title}</span>
+                <span className="mt-2 text-xs text-white/75">{item.year}</span>
+              </div>
+            )}
           </AnimatePresence>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#070c16]/90 via-[#070c16]/25 to-transparent p-3">
             <span className="tabular-nums inline-flex rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-[#0e1626]">

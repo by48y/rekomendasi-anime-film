@@ -322,10 +322,12 @@ function SidebarContent({
               type="button"
               onClick={isMobileDrawer ? onCloseMobile : onToggleCollapse}
               aria-label={isMobileDrawer ? 'Tutup menu' : 'Ciutkan sidebar'}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/85 transition-colors duration-150 hover:bg-white/20 active:scale-95"
+              className={`flex shrink-0 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors duration-150 hover:bg-white/20 active:scale-95 ${
+                isMobileDrawer ? 'h-9 w-9' : 'h-7 w-7'
+              }`}
             >
               {isMobileDrawer ? (
-                <X className="h-3.5 w-3.5" strokeWidth={2.2} />
+                <X className="h-4 w-4" strokeWidth={2.2} />
               ) : (
                 <ChevronLeft className="h-4 w-4" strokeWidth={2.1} />
               )}
@@ -344,7 +346,7 @@ function SidebarContent({
                 onFocus={onOpenSearchFocus}
                 placeholder="Cari judul..."
                 aria-label="Cari anime atau film"
-                className="w-full min-w-0 bg-transparent text-[12.5px] text-white placeholder:text-white/55 focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-[12.5px] text-white placeholder:text-[#c7d8ee]/70 focus:outline-none"
               />
               {searchQuery ? (
                 <button
@@ -455,10 +457,12 @@ function SidebarContent({
                       onSelectMood(selected ? 'semua' : mood.id);
                       if (isMobileDrawer) onCloseMobile();
                     }}
-                    className={`flex h-7 w-full items-center justify-between rounded-xl px-2.5 text-[11.5px] transition-colors duration-150 ${
+                    className={`flex w-full items-center justify-between rounded-xl px-2.5 text-[11.5px] transition-colors duration-150 ${
+                      isMobileDrawer ? 'min-h-9' : 'h-7'
+                    } ${
                       selected
                         ? 'border border-white/24 bg-white/14 font-semibold text-white'
-                        : 'border border-white/[0.06] bg-white/[0.03] text-white/80 hover:bg-white/[0.09]'
+                        : 'border border-white/[0.06] bg-white/[0.03] text-white/85 hover:bg-white/[0.09]'
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
@@ -554,7 +558,9 @@ function SidebarContent({
       {/* Integrated Right White Contextual Rail */}
       <aside
         aria-label="Aksi cepat"
-        className="relative z-10 flex w-[40px] shrink-0 flex-col items-center justify-between rounded-[22px] bg-[#f7f9fc] py-2 text-[#475569] shadow-[inset_1px_0_0_rgba(255,255,255,0.9)]"
+        className={`relative z-10 flex shrink-0 flex-col items-center justify-between rounded-[22px] bg-[#f7f9fc] py-2 text-[#475569] shadow-[inset_1px_0_0_rgba(255,255,255,0.9)] ${
+          isMobileDrawer ? 'w-[44px]' : 'w-[40px]'
+        }`}
       >
         <div className="flex flex-col items-center gap-2.5">
           {/* Primary cobalt blue top square tile */}
@@ -566,7 +572,7 @@ function SidebarContent({
             }}
             aria-label="Acak rekomendasi tontonan"
             title="Acak satu rekomendasi"
-            className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-[#235ce5] text-white shadow-[0_6px_14px_rgba(35,92,229,0.35)] transition-transform duration-150 hover:scale-105 active:scale-95"
+            className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-[#235ce5] text-white shadow-[0_6px_14px_rgba(35,92,229,0.35)] transition-transform duration-150 hover:scale-105 active:scale-95 lg:h-8 lg:w-8 lg:rounded-[11px]"
           >
             <Dice5 className="h-4 w-4" strokeWidth={2.1} />
           </button>
@@ -580,7 +586,7 @@ function SidebarContent({
             }}
             aria-label="Reset suasana hati"
             title="Semua suasana hati"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#5b6b82] transition-colors hover:bg-[#e8eef7] hover:text-[#0f172a]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5b6b82] transition-colors hover:bg-[#e8eef7] hover:text-[#0f172a] lg:h-7 lg:w-7"
           >
             <Plus className="h-4 w-4" strokeWidth={2} />
           </button>
@@ -593,7 +599,7 @@ function SidebarContent({
             }}
             aria-label="Buka atau fokus filter"
             title="Atur filter genre dan tahun"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#5b6b82] transition-colors hover:bg-[#e8eef7] hover:text-[#0f172a]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5b6b82] transition-colors hover:bg-[#e8eef7] hover:text-[#0f172a] lg:h-7 lg:w-7"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2} />
           </button>

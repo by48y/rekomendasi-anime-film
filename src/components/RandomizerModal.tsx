@@ -23,7 +23,12 @@ export function RandomizerModal({
 }: RandomizerModalProps) {
   const [picked, setPicked] = useState<RankedMedia | null>(null);
   const [spinning, setSpinning] = useState(false);
+  const [posterBroken, setPosterBroken] = useState(false);
   const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setPosterBroken(false);
+  }, [picked?.id]);
 
   const runSpin = useCallback(() => {
     if (!pool.length) return;
@@ -69,8 +74,13 @@ export function RandomizerModal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [open, onClose]);
 
   const isSaved = picked ? watchlist.includes(picked.id) : false;
@@ -109,9 +119,9 @@ export function RandomizerModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Tutup jendela acak"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/85 transition-colors hover:bg-white/20 active:scale-95"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               </div>
 
@@ -124,11 +134,18 @@ export function RandomizerModal({
                     transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
                     className="aspect-[2/3] w-44 overflow-hidden rounded-[20px] border border-white/22 bg-[#121e33] shadow-[0_18px_42px_rgba(0,0,0,0.5)]"
                   >
-                    <img
-                      src={picked.poster}
-                      alt={`Poster ${picked.title}`}
-                      className="h-full w-full object-cover"
-                    />
+                    {!posterBroken ? (
+                      <img
+                        src={picked.poster}
+                        alt={`Poster ${picked.title}`}
+                        onError={() => setPosterBroken(true)}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1d345e] to-[#0d1627] p-4 text-center">
+                        <span className="font-display text-2xl leading-tight text-white">{picked.title}</span>
+                      </div>
+                    )}
                   </motion.div>
 
                   <h3 className="font-display mt-4 text-[30px] leading-[1.06] text-white">

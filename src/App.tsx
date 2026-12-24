@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Bookmark, Heart, RotateCcw, Search, Sparkles } from 'lucide-react';
+import { AlertCircle, Bookmark, Heart, RotateCcw, Search, Sparkles } from 'lucide-react';
 import seedData from './data/seedCatalog.json';
 import { MOOD_BY_ID, MOODS } from './data/moods';
 import { useLocalLibrary } from './hooks/useLocalLibrary';
@@ -14,9 +14,11 @@ import {
 } from './services/mediaApi';
 import type { FilterState, MediaItem, NavSection, RankedMedia } from './types/media';
 import { extractGenres, filterAndRank, findSimilar } from './utils/recommend';
+import { computeSimilarToFavorites } from './utils/similarity';
 import { GlassySidebar } from './components/GlassySidebar';
 import { SpotlightHero } from './components/SpotlightHero';
 import { FilterStrip } from './components/FilterStrip';
+import { SimilarFavorites } from './components/SimilarFavorites';
 import { MediaCard } from './components/MediaCard';
 import { DetailModal } from './components/DetailModal';
 import { RandomizerModal } from './components/RandomizerModal';
@@ -49,6 +51,8 @@ export default function App() {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [randomizerOpen, setRandomizerOpen] = useState(false);
   const [isLiveSearching, setIsLiveSearching] = useState(false);
+  const [liveSearchError, setLiveSearchError] = useState<string | null>(null);
+  const [searchRetryTick, setSearchRetryTick] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
   const {
@@ -154,24 +158,51 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [sidebarCollapsed, setSidebarCollapsed]);
 
-  // Debounced live search via public APIs (AniList / Jikan + TMDB or IMDb Suggest)
+  // Debounced live search via public APIs (AniList / Jikan + TMDB or Wikipedia)
   useEffect(() => {
     const q = filters.query.trim();
     if (q.length < 3) {
       setIsLiveSearching(false);
+      setLiveSearchError(null);
       return;
     }
 
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       setIsLiveSearching(true);
+      setLiveSearchError(null);
       try {
         const [animeRes, movieRes] = await Promise.all([
-          filters.type === 'film' ? Promise.resolve([]) : searchAnimeLive(q),
-          filters.type === 'anime' ? Promise.resolve([]) : searchMoviesLive(q),
+          filters.type === 'film'
+            ? Promise.resolve({ items: [] as MediaItem[], failed: false, sourceLabel: 'AniList' })
+            : searchAnimeLive(q),
+          filters.type === 'anime'
+            ? Promise.resolve({ items: [] as MediaItem[], failed: false, sourceLabel: 'Wikipedia' })
+            : searchMoviesLive(q),
         ]);
-        if (!cancelled && (animeRes.length > 0 || movieRes.length > 0)) {
-          setCatalog((prev) => mergeCatalog(prev, [...movieRes, ...animeRes]));
+        if (cancelled) return;
+
+        const mergedLive = [...movieRes.items, ...animeRes.items];
+        if (mergedLive.length > 0) {
+          setCatalog((prev) => mergeCatalog(prev, mergedLive));
+        }
+
+        const failedSources: string[] = [];
+        if (animeRes.failed) failedSources.push(animeRes.sourceLabel);
+        if (movieRes.failed) failedSources.push(movieRes.sourceLabel);
+        if (failedSources.length > 0) {
+          const allTokens = failedSources
+            .flatMap((s) => s.split(/\s*&\s*/))
+            .filter(Boolean);
+          const listLabel =
+            allTokens.length <= 1
+              ? allTokens.join('')
+              : allTokens.length === 2
+                ? `${allTokens[0]} dan ${allTokens[1]}`
+                : `${allTokens.slice(0, -1).join(', ')}, dan ${allTokens[allTokens.length - 1]}`;
+          setLiveSearchError(
+            `Pencarian langsung dari ${listLabel} gagal dimuat. Menampilkan hasil katalog lokal.`
+          );
         }
       } finally {
         if (!cancelled) setIsLiveSearching(false);
@@ -182,7 +213,7 @@ export default function App() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [filters.query, filters.type]);
+  }, [filters.query, filters.type, searchRetryTick]);
 
   const updateFilters = useCallback((patch: Partial<FilterState>) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -207,14 +238,23 @@ export default function App() {
   const displayItems = useMemo<RankedMedia[]>(() => {
     if (section === 'favorit') {
       const favItems = catalog.filter((i) => favorites.includes(i.id));
-      return filterAndRank(favItems, { ...filters, mood: 'semua', timeSlot: 'semua' });
+      return filterAndRank(favItems, filters);
     }
     if (section === 'tonton-nanti') {
       const watchItems = catalog.filter((i) => watchlist.includes(i.id));
-      return filterAndRank(watchItems, { ...filters, mood: 'semua', timeSlot: 'semua' });
+      return filterAndRank(watchItems, filters);
     }
     return rankedAll;
   }, [section, catalog, favorites, watchlist, filters, rankedAll]);
+
+  const tasteProfile = useMemo(
+    () => computeSimilarToFavorites(catalog, favorites, watchlist, 4),
+    [catalog, favorites, watchlist]
+  );
+
+  const hasFilterBlockingSaved =
+    (section === 'favorit' && favorites.length > 0 && displayItems.length === 0) ||
+    (section === 'tonton-nanti' && watchlist.length > 0 && displayItems.length === 0);
 
   const spotlightItem = useMemo<RankedMedia | null>(() => {
     if (section !== 'beranda') return null;
@@ -320,7 +360,17 @@ export default function App() {
           collapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
           onOpenRandomizer={() => setRandomizerOpen(true)}
-          onToggleFilterBar={() => setShowAdvanced((v) => !v)}
+          onToggleFilterBar={() => {
+            setShowAdvanced((v) => {
+              const next = !v;
+              if (next) {
+                window.setTimeout(() => {
+                  document.getElementById('filter-strip')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 60);
+              }
+              return next;
+            });
+          }}
           profileName={profileName}
           onRenameProfile={(name) => {
             setProfileName(name);
@@ -378,9 +428,45 @@ export default function App() {
             isLiveSearching={isLiveSearching}
           />
 
+          {/* Honest retryable banner when live API search fails */}
+          {liveSearchError && (
+            <div
+              data-testid="api-error-banner"
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f2b84b]/35 bg-[#f2b84b]/10 px-4 py-3 text-[13px] text-[#fae6b8]"
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <AlertCircle className="h-4 w-4 shrink-0 text-[#f2b84b]" />
+                <span>{liveSearchError}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setSearchRetryTick((n) => n + 1)}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#f2b84b]/45 bg-[#f2b84b]/20 px-3.5 text-[12px] font-semibold text-[#ffe6a8] transition-colors hover:bg-[#f2b84b]/30 active:scale-95"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Coba lagi
+              </button>
+            </div>
+          )}
+
+          {/* Mirip Favoritmu (Cosine Similarity over Genre + Mood vectors) */}
+          {section === 'beranda' && !filters.query.trim() && (
+            <SimilarFavorites
+              profile={tasteProfile}
+              compactEmpty
+              onOpenDetail={(i) => setSelectedItemId(i.id)}
+              onToggleFavorite={handleToggleFavorite}
+              onToggleWatchlist={handleToggleWatchlist}
+              onBrowseAction={() => {
+                document.getElementById('katalog-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            />
+          )}
+
           {/* Section label above poster grid on Beranda */}
           {section === 'beranda' && !filters.query.trim() && (
-            <div className="flex items-end justify-between gap-3 pt-1">
+            <div id="katalog-grid" className="flex items-end justify-between gap-3 pt-1 scroll-mt-4">
               <div>
                 <h2 className="font-display text-[28px] leading-tight text-white sm:text-[32px]">
                   {sectionTitle}
@@ -399,8 +485,7 @@ export default function App() {
 
           {/* Poster Grid (Editorial asymmetric first card on Beranda desktop) */}
           {gridItems.length > 0 ? (
-            <motion.section
-              layout
+            <section
               aria-label="Daftar rekomendasi anime dan film"
               className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4"
             >
@@ -416,7 +501,7 @@ export default function App() {
                   onToggleWatchlist={handleToggleWatchlist}
                 />
               ))}
-            </motion.section>
+            </section>
           ) : (
             <div className="glass-surface flex flex-col items-center justify-center rounded-[26px] px-6 py-16 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-[#f2b84b]">
@@ -429,29 +514,25 @@ export default function App() {
                 )}
               </div>
               <h3 className="font-display mt-4 text-[28px] text-white">
-                {section === 'favorit'
-                  ? 'Belum ada judul favorit'
-                  : section === 'tonton-nanti'
-                    ? 'Antrean masih kosong'
-                    : 'Tidak ada yang pas dengan filter ini'}
+                {hasFilterBlockingSaved
+                  ? 'Tidak ada judul tersimpan yang cocok filter ini'
+                  : section === 'favorit'
+                    ? 'Belum ada judul favorit'
+                    : section === 'tonton-nanti'
+                      ? 'Antrean masih kosong'
+                      : 'Tidak ada yang pas dengan filter ini'}
               </h3>
               <p className="mt-1.5 max-w-[46ch] text-[13.5px] leading-relaxed text-[#abc1dc]">
-                {section === 'favorit'
-                  ? 'Ketuk ikon hati pada poster yang kamu suka untuk menyimpannya di sini.'
-                  : section === 'tonton-nanti'
-                    ? 'Simpan anime atau film lewat ikon penanda supaya mudah dicari saat waktu luang tiba.'
-                    : 'Longgarkan filter durasi, genre, atau tahun supaya katalog bisa menampilkan lebih banyak pilihan.'}
+                {hasFilterBlockingSaved
+                  ? 'Judul tersimpanmu masih aman, hanya tersembunyi oleh filter mood, durasi, genre, atau pencarian yang aktif.'
+                  : section === 'favorit'
+                    ? 'Ketuk ikon hati pada poster yang kamu suka untuk menyimpannya di sini.'
+                    : section === 'tonton-nanti'
+                      ? 'Simpan anime atau film lewat ikon penanda supaya mudah dicari saat waktu luang tiba.'
+                      : 'Longgarkan filter durasi, genre, atau tahun supaya katalog bisa menampilkan lebih banyak pilihan.'}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-                {section === 'favorit' || section === 'tonton-nanti' ? (
-                  <button
-                    type="button"
-                    onClick={() => setSection('beranda')}
-                    className="inline-flex h-10 items-center rounded-full bg-[#f7f9fc] px-5 text-[13px] font-semibold text-[#0f172a]"
-                  >
-                    Jelajahi rekomendasi
-                  </button>
-                ) : (
+                {hasFilterBlockingSaved || (section !== 'favorit' && section !== 'tonton-nanti') ? (
                   <button
                     type="button"
                     onClick={resetFilters}
@@ -460,8 +541,29 @@ export default function App() {
                     <RotateCcw className="h-3.5 w-3.5" />
                     Reset filter
                   </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSection('beranda')}
+                    className="inline-flex h-10 items-center rounded-full bg-[#f7f9fc] px-5 text-[13px] font-semibold text-[#0f172a]"
+                  >
+                    Jelajahi rekomendasi
+                  </button>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* Also surface Mirip Favoritmu directly on the Favorit tab */}
+          {section === 'favorit' && (
+            <div className="pt-2">
+              <SimilarFavorites
+                profile={tasteProfile}
+                onOpenDetail={(i) => setSelectedItemId(i.id)}
+                onToggleFavorite={handleToggleFavorite}
+                onToggleWatchlist={handleToggleWatchlist}
+                onBrowseAction={() => setSection('beranda')}
+              />
             </div>
           )}
 

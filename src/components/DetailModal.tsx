@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Bookmark, Check, CheckCircle2, ExternalLink, Heart, Play, Star, X } from 'lucide-react';
 import type { MediaItem, RankedMedia } from '../types/media';
@@ -29,6 +29,16 @@ export function DetailModal({
   onToggleWatched,
   onPickSimilar,
 }: DetailModalProps) {
+  const [posterBroken, setPosterBroken] = useState(false);
+  const [backdropBroken, setBackdropBroken] = useState(false);
+  const [brokenSimilarIds, setBrokenSimilarIds] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    setPosterBroken(false);
+    setBackdropBroken(false);
+    setBrokenSimilarIds(new Set());
+  }, [item?.id]);
+
   useEffect(() => {
     if (!item) return;
     const onKey = (e: KeyboardEvent) => {
@@ -71,11 +81,12 @@ export function DetailModal({
           >
             {/* Banner backdrop */}
             <div className="relative h-44 w-full overflow-hidden sm:h-52">
-              {(item.banner || item.poster) ? (
+              {(item.banner || item.poster) && !backdropBroken ? (
                 <img
                   src={item.banner || item.poster}
                   alt=""
                   aria-hidden="true"
+                  onError={() => setBackdropBroken(true)}
                   className="h-full w-full object-cover opacity-55 blur-[4px] scale-105"
                 />
               ) : null}
@@ -85,9 +96,9 @@ export function DetailModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup detail"
-                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#080f1c]/75 text-white backdrop-blur-sm transition-colors hover:bg-[#080f1c] active:scale-95"
+                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#080f1c]/82 text-white backdrop-blur-sm transition-colors hover:bg-[#080f1c] active:scale-95"
               >
-                <X className="h-4.5 w-4.5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
@@ -95,11 +106,18 @@ export function DetailModal({
             <div className="-mt-24 relative z-10 px-5 pb-6 sm:px-7 sm:pb-7">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
                 <div className="aspect-[2/3] w-32 shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-[#111c30] shadow-2xl sm:w-36">
-                  <img
-                    src={item.poster}
-                    alt={`Poster ${item.title}`}
-                    className="h-full w-full object-cover"
-                  />
+                  {!posterBroken ? (
+                    <img
+                      src={item.poster}
+                      alt={`Poster ${item.title}`}
+                      onError={() => setPosterBroken(true)}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#1d345e] to-[#0d1627] p-3 text-center">
+                      <span className="font-display text-lg leading-tight text-white">{item.title}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -235,12 +253,21 @@ export function DetailModal({
                         className="group flex flex-col gap-1.5 text-left"
                       >
                         <div className="aspect-[2/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[#121e33]">
-                          <img
-                            src={sim.poster}
-                            alt={`Poster ${sim.title}`}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-                          />
+                          {!brokenSimilarIds.has(sim.id) ? (
+                            <img
+                              src={sim.poster}
+                              alt={`Poster ${sim.title}`}
+                              loading="lazy"
+                              onError={() =>
+                                setBrokenSimilarIds((prev) => new Set(prev).add(sim.id))
+                              }
+                              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-[#182946] p-2 text-center text-[11px] text-white/80">
+                              {sim.title}
+                            </div>
+                          )}
                         </div>
                         <span className="line-clamp-1 text-[12px] font-medium text-white group-hover:text-[#ffd37d]">
                           {sim.title}

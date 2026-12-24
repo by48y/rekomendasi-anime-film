@@ -47,8 +47,18 @@ export function FilterStrip({
     filters.yearRange !== 'semua' ||
     filters.query.trim().length > 0;
 
+  const activeAdvancedCount =
+    (filters.timeSlot !== 'semua' ? 1 : 0) +
+    (filters.genre !== 'semua' ? 1 : 0) +
+    (filters.yearRange !== 'semua' ? 1 : 0) +
+    (filters.sortBy !== 'cocok' ? 1 : 0);
+
   return (
-    <section aria-label="Pilih suasana hati dan filter" className="flex flex-col gap-3">
+    <section
+      id="filter-strip"
+      aria-label="Pilih suasana hati dan filter"
+      className="flex flex-col gap-3 scroll-mt-4"
+    >
       {/* Row 1: Mood Selector Strip */}
       <div className="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
         <button
@@ -154,14 +164,19 @@ export function FilterStrip({
           <button
             type="button"
             onClick={onToggleAdvanced}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-medium transition-colors ${
-              showAdvanced
+            className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-medium transition-colors sm:h-9 ${
+              showAdvanced || activeAdvancedCount > 0
                 ? 'border-white/40 bg-white/16 text-white'
                 : 'border-white/12 bg-white/[0.05] text-[#dce8f8] hover:bg-white/[0.11]'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             Filter
+            {activeAdvancedCount > 0 && (
+              <span className="tabular-nums inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#235ce5] px-1 text-[10px] font-bold text-white">
+                {activeAdvancedCount}
+              </span>
+            )}
           </button>
 
           <button
@@ -200,7 +215,8 @@ export function FilterStrip({
             <select
               value={filters.timeSlot}
               onChange={(e) => onUpdate({ timeSlot: e.target.value as FilterState['timeSlot'] })}
-              className="h-10 rounded-xl border border-white/14 bg-[#0d1729] px-3 text-[13px] text-white outline-none focus:border-[#78a8ff]"
+              style={{ colorScheme: 'dark' }}
+              className="h-10 rounded-xl border border-white/14 bg-[#0d1729] px-3 text-[13px] text-white focus:border-[#78a8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#82b2ff]"
             >
               {TIME_SLOTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -215,7 +231,8 @@ export function FilterStrip({
             <select
               value={filters.genre}
               onChange={(e) => onUpdate({ genre: e.target.value })}
-              className="h-10 rounded-xl border border-white/14 bg-[#0d1729] px-3 text-[13px] text-white outline-none focus:border-[#78a8ff]"
+              style={{ colorScheme: 'dark' }}
+              className="h-10 rounded-xl border border-white/14 bg-[#0d1729] px-3 text-[13px] text-white focus:border-[#78a8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#82b2ff]"
             >
               <option value="semua">Semua genre</option>
               {genres.map((g) => (
@@ -231,7 +248,8 @@ export function FilterStrip({
             <select
               value={filters.yearRange}
               onChange={(e) => onUpdate({ yearRange: e.target.value })}
-              className="h-10 rounded-xl border border-white/14 bg-[#0d1729] px-3 text-[13px] text-white outline-none focus:border-[#78a8ff]"
+              style={{ colorScheme: 'dark' }}
+              className="h-10 rounded-xl border border-white/14 bg-[#0d1729] px-3 text-[13px] text-white focus:border-[#78a8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#82b2ff]"
             >
               {YEAR_RANGES.map((yr) => (
                 <option key={yr.id} value={yr.id}>
@@ -246,7 +264,8 @@ export function FilterStrip({
             <select
               value={filters.sortBy}
               onChange={(e) => onUpdate({ sortBy: e.target.value as SortOption })}
-              className="h-10 rounded-xl border border-white/14 bg-[#0d1729] px-3 text-[13px] text-white outline-none focus:border-[#78a8ff]"
+              style={{ colorScheme: 'dark' }}
+              className="h-10 rounded-xl border border-white/14 bg-[#0d1729] px-3 text-[13px] text-white focus:border-[#78a8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#82b2ff]"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -266,23 +285,23 @@ export function FilterStrip({
           {isLiveSearching ? ' · mencari judul baru dari API...' : ''}
         </p>
 
-        {/* Quick mobile search pill when needed */}
-        <div className="flex h-9 w-full items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 sm:w-auto sm:hidden">
-          <Search className="h-3.5 w-3.5 shrink-0 text-white/60" />
+        {/* Quick mobile & tablet search pill */}
+        <div className="flex h-10 w-full items-center gap-2 rounded-full border border-white/14 bg-white/[0.06] px-3.5 sm:w-72 lg:hidden">
+          <Search className="h-3.5 w-3.5 shrink-0 text-white/70" />
           <input
             type="text"
             value={filters.query}
             onChange={(e) => onUpdate({ query: e.target.value })}
             placeholder="Cari judul anime atau film..."
             aria-label="Cari judul anime atau film"
-            className="w-full bg-transparent text-[13px] text-white placeholder:text-white/50 outline-none"
+            className="w-full bg-transparent text-[13px] text-white placeholder:text-[#c7d8ee]/70 focus:outline-none"
           />
           {filters.query && (
             <button
               type="button"
               onClick={() => onUpdate({ query: '' })}
               aria-label="Hapus pencarian"
-              className="text-white/60"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-white/75 hover:bg-white/10"
             >
               <X className="h-3.5 w-3.5" />
             </button>
